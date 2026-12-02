@@ -1,0 +1,11 @@
+import pytest
+from password_validation import validate_password
+
+@pytest.mark.parametrize('password', ['Abcdefghijk1', 'Æbcdefghijk1', 'Aa1' + 'x'*125])
+def test_valid_password(password):
+    assert validate_password(password) is None
+
+@pytest.mark.parametrize('password', ['Abcdefghij1', 'abcdefghijk1', 'ABCDEFGHIJK1', 'Abcdefghijkl', 'Aa1'+'x'*126, '', None])
+def test_invalid_password(password):
+    with pytest.raises(ValueError):
+        validate_password(password)
