@@ -5,7 +5,7 @@ from espnow_link import espnow_init, espnow_add_peer, espnow_send
 
 COORDINATOR_MAC = "68:25:DD:EE:CA:40"
 
-link, wifi = espnow_init(6)
+link, wifi = espnow_init(10)
 peer = espnow_add_peer(link, COORDINATOR_MAC)
 hall = hall_init(27)
 

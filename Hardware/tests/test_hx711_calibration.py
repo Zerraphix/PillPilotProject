@@ -3,13 +3,10 @@ from hx711_sensor import hx711_init, hx711_tare
 from hx711_sensor import hx711_average, hx711_grams
 from time import sleep_ms
 
-# Kendt vaegt i gram
 KNOWN_WEIGHT = 100
 
-# Start HX711
 dt, sck = hx711_init()
 
-# Find nulpunkt
 print("Fjern al vaegt fra sensoren")
 sleep_ms(5000)
 
@@ -20,7 +17,6 @@ if offset is None:
 
 print("Nulpunkt:", offset)
 
-# Kalibrer med kendt vaegt
 print("Placer", KNOWN_WEIGHT, "gram paa sensoren")
 sleep_ms(5000)
 
@@ -36,7 +32,6 @@ if abs(scale) < 0.001:
 
 print("Kalibreringsfaktor:", scale)
 
-# Vis vaegten i gram
 print("Maaling starter")
 
 while True:

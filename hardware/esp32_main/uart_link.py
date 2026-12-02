@@ -65,6 +65,7 @@ def uart_request(operation, data=None):
 
 
 def send_armband_status(battery_pct):
+    """Validér batteriprocenten og send armbåndets status som JSON via UART."""
     if not getattr(config, "UART_LIVE_ENABLED", False):
         return False
     enhed_id = getattr(config, "ENHED_ID", "")

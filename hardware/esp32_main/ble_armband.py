@@ -1,4 +1,4 @@
-"""BLE til armbånd. Bruges foreloebigt kun ved eksplicit manuel test."""
+"""BLE-forbindelse til armbåndets vibration og batteristatus."""
 import bluetooth
 import aioble
 import config
@@ -13,6 +13,7 @@ battery_char = None
 
 
 async def find_armband():
+    """Scan efter en BLE-enhed med armbåndets service-UUID."""
     print("BLE|SCANNING")
 
     async with aioble.scan(
@@ -30,6 +31,7 @@ async def find_armband():
 
 
 async def disconnect_armband():
+    """Afbryd BLE-forbindelsen og nulstil de gemte characteristics."""
     global connection, command_char, battery_char
 
     command_char = None
@@ -43,6 +45,7 @@ async def disconnect_armband():
 
 
 async def connect_armband():
+    """Forbind til armbåndets MAC-adresse og hent kommando- og battericharacteristics."""
     global connection, command_char, battery_char
 
     if connection is not None and connection.is_connected():
@@ -51,7 +54,6 @@ async def connect_armband():
 
     await disconnect_armband()
 
-    # Connect directly using the known MAC address.
     device = aioble.Device(
         config.BLE_ADDRESS_TYPE,
         config.BLE_MAC_ADDRESS
@@ -77,6 +79,7 @@ async def connect_armband():
 
 
 async def armband_command(command):
+    """Send en vibrationskommando eller læs batteriet, og håndtér BLE-fejl."""
     if command not in ("REMIND", "BATTERY"):
         print("ERROR|UNKNOWN_BLE_COMMAND")
         return None

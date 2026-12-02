@@ -1,4 +1,3 @@
-# PillPilot - Test af armband fra controller ESP32
 import asyncio
 import bluetooth
 import aioble
@@ -9,10 +8,10 @@ BATTERY_UUID = bluetooth.UUID("9f8a1002-2233-4455-6677-8899aabbccdd")
 
 
 async def main():
+    """Find og forbind til armbåndet, test vibration og læs batteriinformation."""
     print("Soger efter PillPilotBand ...")
     armband = None
 
-    # Find armbandet
     async with aioble.scan(
         20000, interval_us=30000, window_us=30000, active=True
     ) as scanner:
@@ -25,7 +24,6 @@ async def main():
         print("Armbaandet blev ikke fundet")
         return
 
-    # Opret forbindelse
     async with await armband.connect() as connection:
         service = await connection.service(SERVICE_UUID)
         if service is None:
@@ -39,12 +37,10 @@ async def main():
             print("Bluetooth-funktion mangler")
             return
 
-        # Bed armbaandet maale batteriet og vibrere
         print("Sender TEST ...")
         await command.write(b"TEST", response=True)
         await asyncio.sleep(1.5)
 
-        # Vis batteriinformation fra armbaandet
         info = await battery.read()
         print("Batteri:", info.decode())
         print("TEST sendt - kontroller at motoren vibrerede to gange")

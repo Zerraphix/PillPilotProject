@@ -2,6 +2,7 @@ import asyncio
 import aioble
 
 async def main():
+    """Scan efter BLE-enheder og vis navn, adresse og signalstyrke."""
     print("Soger efter Bluetooth-enheder ...")
 
     async with aioble.scan(

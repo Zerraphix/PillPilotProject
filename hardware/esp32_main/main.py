@@ -1,19 +1,18 @@
 """PillPilot school prototype. Use supervised, non-medical test material only."""
-import os
 import gc
 import sys
 import config
-import socket
 import uasyncio as asyncio
 from time import ticks_ms, ticks_diff
-from espnow_link import espnow_init, espnow_mac
+from espnow_link import espnow_init
 from stepper_motor import stepper_init, stepper_next, stepper_stop
 from dispenser_controller import controller_init, controller_receive, controller_hall_online
 from delivery_schedule import get_schedule, parse_iso
 from delivery_status import set_udleveringsstatus, UDLEVERET, AFHENTET, FEJL
-from armband import armband_loop, set_reminder, radio_lock, armband_command
+from armband import armband_loop, set_reminder, radio_lock
 
 async def wait_for_event(link, state, expected, timeout_seconds):
+    """Vent på den forventede vægthændelse, indtil tidsgrænsen er nået."""
     start = ticks_ms()
     while ticks_diff(ticks_ms(), start) < timeout_seconds * 1000:
         controller_receive(link, state)
@@ -24,6 +23,7 @@ async def wait_for_event(link, state, expected, timeout_seconds):
     return False
 
 async def update_status(ident, status, description=None):
+    """Opdatér status via API’et og gentag ved midlertidige kommunikationsfejl."""
     while True:
         try:
             async with radio_lock:
@@ -37,6 +37,7 @@ async def update_status(ident, status, description=None):
             await asyncio.sleep(5)
 
 async def deliver(row, link, motor, state):
+    """Drej hjulet, bekræft placering, send påmindelser og registrér afhentning."""
     ident = row["udlevering_id"]
     if not controller_receive(link, state):
         raise RuntimeError("Sensor messages are still pending")
@@ -44,14 +45,14 @@ async def deliver(row, link, motor, state):
 
     print("MOTOR|START|ID=%s" % ident)
     stepper_next(motor)
-    
+
     print("MOTOR|STOP|ID=%s" % ident)
 
     if not await wait_for_event(link, state, "MEDICIN_PLACERET", 30):
         await update_status(ident, FEJL, "Placement not confirmed")
         print("ERROR|FAILED|ID=%s|Placement not confirmed" % ident)
         return False
-    
+
     await update_status(ident, UDLEVERET)
     print("API|DELIVERED|ID=%s" % ident)
 
@@ -75,6 +76,7 @@ async def deliver(row, link, motor, state):
 
 
 async def main():
+    """Initialisér hardware og behandl leveringsplanen, indtil programmet stoppes."""
     motor = stepper_init()
     band_task = None
     try:
@@ -138,7 +140,6 @@ async def main():
             if due:
                 if slot >= 8:
                     raise RuntimeError("Check wheel before starting a new filling")
-                # No automatic late dose after the existing pickup deadline.
                 if now >= parse_iso(due[0]["afhentningsfrist"]):
                     raise RuntimeError("Pickup deadline already passed; check delivery")
                 if config.USE_HALL and slot == 0 and not controller_hall_online(state):
@@ -149,7 +150,6 @@ async def main():
                     await deliver(due[0], link, motor, state)
                     slot += 1
 
-            # Read incoming sensor messages while waiting for the next API poll.
             for _ in range(getattr(config, "API_INTERVAL_SECONDS", 5) * 10):
                 controller_receive(link, state)
                 state["events"].clear()

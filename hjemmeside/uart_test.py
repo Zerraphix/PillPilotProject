@@ -2,7 +2,6 @@
 from uart_protocol import parse_uart_message
 from live_status import update_live_status, get_live_status
 
-# To forskellige hoveddispensere
 test_messages = [
     b'{"type":"status","enhed_id":"PILL-001","device":"armbaand","data":{"battery_pct":76}}\n',
     b'{"type":"status","enhed_id":"PILL-002","device":"armbaand","data":{"battery_pct":43}}\n'

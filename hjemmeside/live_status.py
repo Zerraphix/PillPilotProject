@@ -3,7 +3,6 @@ import time
 from datetime import datetime, timezone
 from threading import Lock
 
-# Gemmer seneste data i RAM
 live_data = {}
 lock = Lock()
 
@@ -20,7 +19,6 @@ def update_live_status(message):
     device = message["device"]
     data = message["data"]
 
-    # Kontrollér batteriprocent fra armbåndet
     if device == "armbaand":
         battery = data.get("battery_pct")
 

@@ -69,7 +69,6 @@ def create_fyldning(
         if startdato < plan["startdato"] or (plan["slutdato"] and sidste_dato > plan["slutdato"]):
             raise ValueError("Alle udleveringer skal ligge inden for medicinplanens periode.")
 
-        # En ny fyldning kræver, at dispenserens tidligere udleveringer er afsluttet.
         aaben_udlevering = conn.execute(t"""
             SELECT u.udlevering_id
             FROM public.medicinudlevering AS u
@@ -93,7 +92,6 @@ def create_fyldning(
         for dag in range(antal):
             dato = startdato + timedelta(days=dag)
             lokal_tid = datetime.combine(dato, plan["tidspunkt"], tzinfo=dansk_tid)
-            # Ved urskift kan et klokkeslæt mangle eller forekomme to gange.
             if lokal_tid.utcoffset() != lokal_tid.replace(fold=1).utcoffset():
                 raise ValueError(f"Klokkeslættet er ikke entydigt den {dato:%d-%m-%Y} på grund af skift mellem sommer- og vintertid.")
             planlagt_tid = lokal_tid.astimezone(timezone.utc)

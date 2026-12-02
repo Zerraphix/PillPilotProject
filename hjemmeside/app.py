@@ -40,7 +40,6 @@ from password_validation import (
 logger = logging.getLogger(__name__)
 
 
-# App og indstillinger
 app = APIFlask(__name__, title="PillPilot API")
 app.json.ensure_ascii = False
 app.secret_key = os.environ.get("JWT_SECRET_KEY", "")
@@ -49,7 +48,6 @@ if len(app.secret_key) < 32:
 
 API_BASE_URL = os.environ.get("API_BASE_URL", "http://127.0.0.1:5000/api").rstrip("/")
 
-# Sessionen gemmes på serveren. Browserens cookie indeholder kun et sessions-id.
 session_dir = Path(app.instance_path) / "sessions"
 session_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
 app.config.update(
@@ -75,6 +73,7 @@ def protect_web_forms():
         csrf.protect()
 
 def is_logged_in():
+    """Kontrollér, om sessionen indeholder de nødvendige loginoplysninger."""
     return session.get("logged_in") is True and bool(session.get("token"))
 
 
@@ -82,6 +81,7 @@ def login_required(route_function):
     """Kontrollér tokenet og opdatér profilfelterne før en beskyttet side."""
     @wraps(route_function)
     def wrapper(*args, **kwargs):
+        """Validér sessionen og opdatér kontaktpersonens profil før den beskyttede side."""
         if not is_logged_in():
             return redirect(url_for("login"))
 
@@ -147,7 +147,6 @@ def format_datetime(value):
     return timestamp.strftime("%d-%m-%Y kl. %H:%M:%S") + " (tidszone ikke angivet)"
 
 
-# API setup
 app.register_blueprint(kontaktperson_api)
 app.register_blueprint(borger_api)
 app.register_blueprint(medicinplan_api)
@@ -189,10 +188,10 @@ def me() -> dict:
     return auth.current_user
 
 
-# Web routes
 @app.route("/")
 @app.doc(hide=True)
 def home():
+    """Omdirigér til dashboard eller login afhængigt af sessionen."""
     if is_logged_in():
         return redirect(url_for("dashboard"))
     return redirect(url_for("login"))
@@ -201,6 +200,7 @@ def home():
 @app.route("/login", methods=["GET", "POST"])
 @app.doc(hide=True)
 def login():
+    """Vis loginformularen og opret en session efter godkendelse via API’et."""
     if is_logged_in():
         return redirect(url_for("dashboard"))
 
@@ -217,7 +217,6 @@ def login():
             return render_template("login.html", email=email)
 
         try:
-            # 1. Log ind hos API'en og få et token.
             response = requests.post(
                 f"{API_BASE_URL}/auth/login",
                 json={"email": email, "password": password},
@@ -241,7 +240,6 @@ def login():
                 flash("API'en returnerede ikke et gyldigt login-svar.", "danger")
                 return render_template("login.html", email=email)
 
-            # 2. Hent kontaktpersonens oplysninger med det nye token.
             response = requests.get(
                 f"{API_BASE_URL}/auth/me",
                 headers={"Authorization": f"Bearer {token}"},
@@ -261,7 +259,6 @@ def login():
                 flash("API'en gav et uventet svar. Prøv igen om lidt.", "danger")
                 return render_template("login.html", email=email)
 
-            # 3. Gem login og profilfelter
             session.clear()
             session["logged_in"] = True
             session["token"] = token
@@ -445,7 +442,6 @@ def dashboard():
     )
 
 
-# Borger routes
 @app.route("/borgere")
 @app.doc(hide=True)
 @login_required
@@ -742,7 +738,6 @@ def borger_live_status_web(borger_id):
     return data
 
 
-# Medicinplan routes
 @app.route("/borger/<int:borger_id>/medicinplan/create", methods=["POST"])
 @app.doc(hide=True)
 @login_required
@@ -792,7 +787,6 @@ def update_medicinplan(borger_id, medicinplan_id):
     borger_url = url_for("borger_view", borger_id=borger_id)
     edit_url = url_for("borger_view", borger_id=borger_id, edit_medicinplan_id=medicinplan_id)
 
-    # Kontrollér, at planen hører til borgeren på siden, før ændringerne sendes.
     try:
         response = requests.get(
             f"{API_BASE_URL}/medicinplan/{medicinplan_id}",
@@ -866,7 +860,6 @@ def update_medicinplan(borger_id, medicinplan_id):
     return redirect(edit_url)
 
 
-# Udlevering routes
 @app.route("/borger/<int:borger_id>/medicinplan/<int:medicinplan_id>/fyldning/create", methods=["POST"])
 @app.doc(hide=True)
 @login_required
@@ -876,7 +869,6 @@ def create_fyldning(borger_id, medicinplan_id):
     plan_url = url_for("borger_view", borger_id=borger_id, medicinplan_id=medicinplan_id)
     form_url = url_for("borger_view", borger_id=borger_id, medicinplan_id=medicinplan_id, opret_udleveringer=1)
 
-    # Kontrollér, at planen i URL'en hører til borgeren på siden.
     try:
         response = requests.get(
             f"{API_BASE_URL}/medicinplan/{medicinplan_id}",
@@ -1009,7 +1001,6 @@ def annuller_udlevering(borger_id, udlevering_id):
         flash("Kun planlagte udleveringer kan annulleres. Kontrollér den aktuelle status.", "warning")
         return redirect(plan_url)
 
-    # Slå id'et op ud fra koden i stedet for at bruge et fast tal fra databasen.
     annulleret_status_id = None
     for status in statusser:
         if isinstance(status, dict) and status.get("kode") == "annulleret":
@@ -1019,7 +1010,6 @@ def annuller_udlevering(borger_id, udlevering_id):
         flash("Kunne ikke finde status Annulleret i API'et. Prøv igen om lidt.", "danger")
         return redirect(plan_url)
 
-    # API'et kontrollerer den aktuelle status, når ændringen gemmes.
     try:
         response = requests.patch(
             f"{API_BASE_URL}/medicinudlevering/{udlevering_id}/status",
@@ -1047,7 +1037,6 @@ def annuller_udlevering(borger_id, udlevering_id):
     return redirect(plan_url)
 
 
-# Pilledispenser routes
 @app.route("/pilledispensere")
 @app.doc(hide=True)
 @login_required
@@ -1087,7 +1076,6 @@ def pilledispensere():
     if not isinstance(alle_pilledispensere, list) or not isinstance(alle_borgere, list):
         return render_template("error.html", message="API'en gav et uventet svar. Prøv igen om lidt."), 502
 
-    # En borger kan kun have én dispenser. Ved redigering må den nuværende borger stadig vælges.
     optagne_borger_ids = []
     for dispenser in alle_pilledispensere:
         if dispenser["pilledispenser_id"] == edit_pilledispenser_id:
@@ -1237,15 +1225,16 @@ def update_password():
 @app.route("/logout", methods=["POST"])
 @app.doc(hide=True)
 def logout():
+    """Nulstil sessionen og send brugeren til login."""
     app.session_interface.regenerate(session)
     session.clear()
     flash("Du er logget ud.", "success")
     return redirect(url_for("login"))
 
 
-# Fejlhåndtering
 @app.errorhandler(CSRFError)
 def csrf_error(error):
+    """Vis en fejlbesked, hvis en formular har et ugyldigt eller udløbet CSRF-token."""
     return render_template(
         "error.html", message="Formularen er udløbet eller ugyldig. Åbn siden igen og prøv på ny."
     ), 400
@@ -1290,4 +1279,3 @@ def no_cache(response):
     """Bed klienter om ikke at gemme personoplysninger fra API-svar i cache."""
     response.headers["Cache-Control"] = "no-store"
     return response
-
