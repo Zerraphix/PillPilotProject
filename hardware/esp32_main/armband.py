@@ -12,6 +12,7 @@ last_reminder = None
 
 
 def set_reminder(active):
+    """Aktivér eller deaktivér påmindelser og nulstil tidspunktet ved ændring."""
     global reminder_active, last_reminder
     if reminder_active != active:
         reminder_active = active
@@ -19,7 +20,8 @@ def set_reminder(active):
 
 
 async def armband_command(command):
-    # Do not overlap BLE operations with HTTP requests.
+
+    """Udfør en BLE-kommando under den fælles lås og videresend eventuel batteristatus via UART."""
     async with radio_lock:
         try:
             from ble_armband import armband_command as ble_command
@@ -39,6 +41,7 @@ async def armband_command(command):
 
 
 async def armband_loop():
+    """Send vibration hvert minut under en aktiv påmindelse, ellers periodisk batteristatus."""
     global last_reminder
     last_battery = None
     battery_interval = getattr(config, "ARMBAND_INTERVAL_SECONDS", 30) * 1000

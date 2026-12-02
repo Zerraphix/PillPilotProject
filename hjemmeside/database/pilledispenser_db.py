@@ -140,4 +140,3 @@ def get_enhed_by_key_hash(api_key_hash: str) -> dict | None:
                 AND p.aktiv = TRUE
                 AND b.aktiv = TRUE
         """, (api_key_hash,)).fetchone()
-

@@ -1,4 +1,4 @@
-"""Faelles ESP-NOW-forbindelse. Bevarer Wi-Fi forbindelsen til API'et."""
+"""Fælles ESP-NOW-forbindelse til dispenserens trådløse sensorer."""
 import network
 import espnow
 import config
@@ -6,6 +6,7 @@ from binascii import unhexlify
 
 
 def espnow_init(wifi=None):
+    """Initialisér ESP-NOW og Wi-Fi-radioen på den konfigurerede kanal."""
     if wifi is None:
         link = espnow.ESPNow()
         link.active(False)
@@ -25,10 +26,12 @@ def espnow_init(wifi=None):
 
 
 def espnow_mac(wifi):
+    """Returnér Wi-Fi-interfacets MAC-adresse som tekst."""
     return ":".join("%02X" % number for number in wifi.config("mac"))
 
 
 def espnow_add_peer(link, address):
+    """Validér og registrér en modtagers MAC-adresse som ESP-NOW-peer."""
     address_bytes = unhexlify(address.replace(":", ""))
     if len(address_bytes) != 6:
         raise ValueError("Invalid MAC address")
@@ -37,10 +40,12 @@ def espnow_add_peer(link, address):
 
 
 def espnow_send(link, peer, message):
+    """Send en tekstbesked til den valgte ESP-NOW-peer."""
     return link.send(peer, message.encode())
 
 
 def espnow_receive(link, timeout_ms=0):
+    """Modtag en ESP-NOW-besked og returnér afsender og tekst, hvis der er data."""
     mac, message = link.recv(timeout_ms)
     if message is None:
         return None

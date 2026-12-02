@@ -24,8 +24,8 @@ def get_kontaktperson(kontaktperson_id: int) -> dict | None:
             FROM public.kontaktperson
             WHERE kontaktperson_id = {kontaktperson_id}
         """).fetchone()
-        
-        
+
+
 def get_login_kontaktperson(email: str | None, kontaktperson_id: int | None) -> dict | None:
     """Hent hash til login med enten email eller id. Må ikke sendes som API-svar."""
     with get_connection() as conn:

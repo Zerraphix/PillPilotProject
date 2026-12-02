@@ -1,3 +1,9 @@
+"""Mål vægt via HX711 og send rå eller kalibreret status over ESP-NOW.
+
+OFFSET og SCALE skal kalibreres på den fysiske sensor før brug.
+Dette script sender status, ikke de placerings- og afhentningshændelser,
+som hovedcontrolleren kræver.
+"""
 import json
 from time import sleep_ms
 from hx711_sensor import hx711_init, hx711_average, hx711_grams
@@ -5,7 +11,6 @@ from espnow_link import espnow_init, espnow_add_peer, espnow_send
 
 COORDINATOR_MAC = "68:25:DD:EE:CA:40"
 
-# Skal udskiftes med kalibrerede værdier
 OFFSET = None
 SCALE = None
 

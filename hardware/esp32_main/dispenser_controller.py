@@ -7,10 +7,12 @@ from espnow_link import espnow_receive
 
 
 def controller_init():
+    """Opret controllerens tilstand for Hall-sensor og køen af vægthændelser."""
     return {"hall": None, "hall_time": None, "events": []}
 
 
 def controller_receive(link, state):
+    """Læs og validér ESP-NOW-beskeder fra de konfigurerede sensorer."""
     for _ in range(32):
         packet = espnow_receive(link, 0)
         if packet is None:
@@ -44,10 +46,12 @@ def controller_receive(link, state):
 
 
 def controller_hall_online(state):
+    """Kontrollér, om Hall-sensoren har sendt status inden for tre sekunder."""
     return (state["hall_time"] is not None
             and ticks_diff(ticks_ms(), state["hall_time"]) < 3000)
 
 def controller_home(link, motor, state):
+    """Find hjemmepositionen ved at dreje motoren, indtil Hall-sensoren registrerer magneten."""
     print("HOME|SEARCHING")
 
     try:

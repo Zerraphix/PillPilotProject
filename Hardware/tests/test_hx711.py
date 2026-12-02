@@ -3,7 +3,6 @@ from hx711_sensor import hx711_init, hx711_read
 from time import sleep_ms
 
 
-# Start sensoren
 dt, sck = hx711_init()
 
 print("HX711 klar")
