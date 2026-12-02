@@ -26,7 +26,7 @@ EXPECTED_COLUMNS = {
     ),
     "pilledispenser": (
         "pilledispenser_id", "borger_id", "enhed_id", "antal_rum", "drift_status",
-        "seneste_set_at", "aktiv", "oprettet_at",
+        "seneste_set_at", "aktiv", "oprettet_at", "api_key_hash",
     ),
     "medicinplan": (
         "medicinplan_id", "borger_id", "navn", "tidspunkt", "startdato",
@@ -55,7 +55,7 @@ def check_database() -> bool:
                 WHERE table_schema = 'public' AND table_name = {table}
                 ORDER BY ordinal_position
             """
-            actual = tuple(row[0] for row in conn.execute(query).fetchall())
+            actual = tuple(row["column_name"] for row in conn.execute(query).fetchall())
             if actual == expected:
                 logger.info("OK: %s", table)
             else:
@@ -68,7 +68,7 @@ def check_database() -> bool:
             return False
 
         actual_statuses = {
-            row[0] for row in conn.execute(
+            row["kode"] for row in conn.execute(
                 "SELECT kode FROM public.udleveringsstatus"
             ).fetchall()
         }
