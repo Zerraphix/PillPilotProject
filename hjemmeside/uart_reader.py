@@ -27,12 +27,13 @@ ACTIVE_STATUSES = {"planlagt", "udleveret", "ikke_afhentet"}
 
 class ApiError(Exception):
     def __init__(self, status):
+        """Gem HTTP-statuskoden fra det lokale API-kald."""
         self.status = status
         super().__init__(f"Local API HTTP {status}")
 
 
 def api_request(method, path, key, data=None):
-    # Never accept a URL or arbitrary path from the ESP32.
+    """Send en autentificeret forespørgsel til det lokale API og returnér JSON og servertid."""
     conn = http.client.HTTPConnection("127.0.0.1", 5000, timeout=4)
     headers = {"X-Device-Key": key, "Accept": "application/json",
                "Cache-Control": "no-cache", "Connection": "close"}
@@ -54,11 +55,13 @@ def api_request(method, path, key, data=None):
 
 
 def compact_delivery(row):
+    """Udvælg felter fra en udlevering til det kompakte UART-svar."""
     return {name: row[name] for name in (
         "udlevering_id", "status_kode", "planlagt_tid", "afhentningsfrist")}
 
 
 def handle_request(message, enhed_id, key):
+    """Validér og håndtér tilladte UART-operationer med den konfigurerede enhedsnøgle."""
     if message.get("enhed_id") != enhed_id or not key or not enhed_id:
         raise ValueError("UART dispenser not configured or not authorized")
     operation = message.get("operation")
@@ -92,7 +95,6 @@ def handle_request(message, enhed_id, key):
         if not isinstance(reason, str) or not reason.strip() or len(reason) > 240:
             raise ValueError("Invalid failure description")
         payload["fejlbeskrivelse"] = reason
-    # A lost UART acknowledgement must not cause another status transition.
     current, date = api_request("GET", path, key)
     if current["status_kode"] == STATUS_CODES[status]:
         if status == 5 and current.get("fejlbeskrivelse") != payload["fejlbeskrivelse"]:
@@ -105,6 +107,7 @@ def handle_request(message, enhed_id, key):
 
 
 def send_response(uart, message, enhed_id, key):
+    """Behandl en UART-forespørgsel og send et afgrænset JSON-svar i mindre blokke."""
     request_id = message.get("request_id")
     if (not isinstance(request_id, str) or len(request_id) != 16
             or any(c not in "0123456789abcdef" for c in request_id)):
@@ -141,6 +144,7 @@ def send_response(uart, message, enhed_id, key):
 
 
 def read_uart(port: str, baudrate: int = 115200) -> None:
+    """Læs UART-linjer, håndtér API-forespørgsler og opdatér live-status."""
     enhed_id = os.environ.get("UART_DEVICE_ID", "")
     key = os.environ.get("UART_DEVICE_KEY", "")
     if not enhed_id or not key:
@@ -177,6 +181,7 @@ def read_uart(port: str, baudrate: int = 115200) -> None:
 
 
 def read_uart_forever(port: str, baudrate: int = 115200) -> None:
+    """Genopret UART-læsningen efter forbindelsesfejl."""
     while True:
         try:
             read_uart(port, baudrate)
@@ -186,6 +191,7 @@ def read_uart_forever(port: str, baudrate: int = 115200) -> None:
 
 
 def start_uart_reader(port: str, baudrate: int = 115200) -> None:
+    """Start én baggrundstråd til UART-læsning, hvis den ikke allerede kører."""
     global _uart_thread
     if _uart_thread is not None and _uart_thread.is_alive():
         return

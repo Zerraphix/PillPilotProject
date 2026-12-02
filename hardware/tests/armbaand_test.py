@@ -2,7 +2,6 @@
 import json
 import time
 
-# Hoveddispenserens enhed_id
 ENHED_ID = "PILL-001"
 
 while True:
@@ -17,4 +16,3 @@ while True:
 
     print(json.dumps(message))
     time.sleep(2)
-

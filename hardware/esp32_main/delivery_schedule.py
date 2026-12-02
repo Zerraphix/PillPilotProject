@@ -9,6 +9,7 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 
 def _seconds(y, m, d, h, minute, s):
+    """Validér datoen og beregn sekunder siden 1. januar 2000."""
     if not 2000 <= y <= 2099 or not 1 <= m <= 12:
         raise ValueError("Ugyldigt aar/maaned")
     leap = y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
@@ -49,6 +50,7 @@ def parse_iso(value):
 
 
 def parse_http_date(value):
+    """Omsæt serverens HTTP Date-header til millisekunder siden 2000 UTC."""
     if not isinstance(value, str):
         raise ValueError("API-svaret mangler HTTP Date-header")
     parts = value.split()
@@ -62,7 +64,7 @@ def parse_http_date(value):
 
 
 def _last_sunday(y, m):
-    # Marts og oktober har begge 31 dage. 2000-01-01 var loerdag.
+    """Beregn datoen for sidste søndag i marts eller oktober."""
     day_index = _seconds(y, m, 31, 0, 0, 0) // 86400
     return 31 - (day_index + 6) % 7
 
@@ -79,7 +81,7 @@ def copenhagen_day(timestamp):
 
 
 def get_schedule():
-    """Return the next planned delivery, overdue deliveries and server time."""
+    """Returnér næste planlagte levering, overskredne, aktuelle og åbne leveringer samt servertid."""
     rows, date = get_udleveringer(with_date=True)
     now = parse_http_date(date)
     planned = sorted(

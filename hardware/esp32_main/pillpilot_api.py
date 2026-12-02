@@ -6,7 +6,7 @@ from uart_link import uart_request
 
 
 def _api_request(method, path, data=None, with_date=False):
-    # Preserve the interface used by delivery_schedule and delivery_status.
+    """Oversæt et understøttet API-kald til en UART-forespørgsel og returnér svaret."""
     if method == "GET" and path == "/api/medicinudlevering":
         reply = uart_request("get_deliveries")
     elif method == "GET" and path == "/api/udleveringsstatus":
@@ -35,8 +35,10 @@ def get_udleveringer(with_date=False):
 
 
 def get_udlevering(udlevering_id):
+    """Hent én medicinudlevering med det angivne id."""
     return _api_request("GET", "/api/medicinudlevering/%s" % int(udlevering_id))
 
 
 def get_udleveringsstatusser():
+    """Hent de tilgængelige udleveringsstatusser fra API’et."""
     return _api_request("GET", "/api/udleveringsstatus")

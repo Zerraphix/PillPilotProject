@@ -11,6 +11,7 @@ from db import get_connection
 
 
 def main():
+    """Opret en API-nøgle til en aktiv dispenser, gem dens hash og vis nøglen én gang."""
     enhed_id = input("Enhed-ID: ").strip()
     if not enhed_id:
         print("Du skal angive enhed_id.")

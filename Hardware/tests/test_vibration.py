@@ -1,9 +1,8 @@
 
+"""Test vibrationsmotoren via BC547C; XIAO D2 (GPIO2) til basen via 330 ohm."""
 from machine import Pin
 from time import sleep
 
-# Vibrationsmotor styres via BC547C
-# XIAO D2 (GPIO2) -> 330 ohm -> Base
 
 motor = Pin(2, Pin.OUT, value=0)
 

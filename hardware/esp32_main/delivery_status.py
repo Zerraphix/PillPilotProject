@@ -15,6 +15,7 @@ STATUS_CODES = {
 
 
 def set_udleveringsstatus(udlevering_id, status, fejlbeskrivelse=None):
+    """Send en statusændring via UART til API’et og kontrollér den returnerede status."""
     expected = STATUS_CODES[status]
     data = {"status_id": status}
     if status == FEJL:

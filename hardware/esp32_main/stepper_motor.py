@@ -61,5 +61,3 @@ def stepper_stop(motor):
     """Slukker signalerne til stepmotoren."""
     for pin in motor["pins"]:
         pin.value(0)
-        
-    

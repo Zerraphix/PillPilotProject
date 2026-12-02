@@ -1,8 +1,6 @@
 
 BEGIN;
 
--- SLET EKSISTERENDE TABELLER
--- Slettes i omvendt rækkefølge af relationerne.
 
 DROP TABLE IF EXISTS public.medicinudlevering;
 DROP TABLE IF EXISTS public.udleveringsstatus;
@@ -13,7 +11,6 @@ DROP TABLE IF EXISTS public.kontaktperson;
 
 
 
--- KONTAKTPERSON
 
 CREATE TABLE public.kontaktperson (
     kontaktperson_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -30,7 +27,6 @@ CREATE TABLE public.kontaktperson (
 );
 
 
--- BORGER
 
 CREATE TABLE public.borger (
     borger_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -52,7 +48,6 @@ CREATE TABLE public.borger (
 );
 
 
--- PILLESDISPENSER
 
 CREATE TABLE public.pilledispenser (
     pilledispenser_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -63,6 +58,8 @@ CREATE TABLE public.pilledispenser (
     seneste_set_at TIMESTAMPTZ,
     aktiv BOOLEAN NOT NULL DEFAULT TRUE,
     oprettet_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    api_key_hash TEXT,
 
     CONSTRAINT fk_pilledispenser_borger
         FOREIGN KEY (borger_id)
@@ -88,12 +85,10 @@ CREATE TABLE public.pilledispenser (
 );
 
 
--- Et nøglehash skal kun tilhøre én pilledispenser.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pilledispenser_api_key_hash
 ON public.pilledispenser (api_key_hash)
 WHERE api_key_hash IS NOT NULL;
 
--- MEDICINPLAN
 
 CREATE TABLE public.medicinplan (
     medicinplan_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -121,7 +116,6 @@ CREATE TABLE public.medicinplan (
 );
 
 
--- UDLEVERINGSSTATUS
 
 CREATE TABLE public.udleveringsstatus (
     status_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -133,7 +127,6 @@ CREATE TABLE public.udleveringsstatus (
 );
 
 
--- MEDICINUDLEVERING
 
 CREATE TABLE public.medicinudlevering (
     udlevering_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -170,7 +163,6 @@ CREATE TABLE public.medicinudlevering (
 );
 
 
--- OPRET STANDARDSTATUSSER
 
 INSERT INTO public.udleveringsstatus (kode, beskrivelse)
 VALUES

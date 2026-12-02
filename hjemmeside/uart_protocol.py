@@ -29,7 +29,7 @@ def parse_uart_message(raw_message):
 
     if not isinstance(message, dict):
         raise ValueError("Beskeden skal være et objekt")
-    
+
     enhed_id = message.get("enhed_id")
 
     if (

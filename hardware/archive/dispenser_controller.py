@@ -4,7 +4,6 @@ from espnow_link import espnow_receive
 from stepper_motor import stepper_step, stepper_next, stepper_stop
 
 
-# ESP-NOW MAC-adresser
 HALL_MAC = "68:25:DD:E8:58:1C"
 WEIGHT_MAC = "68:25:DD:E9:AF:18"
 
@@ -20,7 +19,6 @@ def controller_init():
         "slot": None,
         "last_id": None,
 
-        # Vægtsensor
         "weight_g": None,
         "weight_raw": None,
         "weight_time": None
@@ -37,7 +35,6 @@ def controller_receive(link, state, timeout_ms=0):
     sender, message = data
     sender = sender.upper()
 
-    # HALL-CONTROLLER
     if sender == HALL_MAC:
         if message not in ("HALL|0", "HALL|1"):
             return False
@@ -46,7 +43,6 @@ def controller_receive(link, state, timeout_ms=0):
         state["hall_time"] = ticks_ms()
         return True
 
-    # VAEGT-CONTROLLER
     if sender == WEIGHT_MAC:
         try:
             payload = json.loads(message)

@@ -5,8 +5,8 @@ import serial
 
 
 def send_command(port, command):
+    """Sender en kommando til ESP32 via seriel forbindelse og udskriver svaret."""
     with serial.Serial(port, baudrate=115200, timeout=1) as device:
-        # Giv ESP32 tid til at starte, hvis USB-aabning giver reset
         time.sleep(2)
         device.reset_input_buffer()
         device.write((command + "\n").encode("ascii"))
